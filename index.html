@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aikoo — Operator / Automation Engineer</title>
+  <meta name="description" content="Aikoo — multi-account automation, Web3 bots, reverse engineering, anti-bot systems." />
+  <meta name="theme-color" content="#0a0c0f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --bg-elev: #11151b;
+      --bg-soft: #161b22;
+      --line: #243040;
+      --text: #e8edf4;
+      --muted: #8b98a8;
+      --dim: #5c6b7a;
+      --accent: #3dff9a;
+      --accent-dim: rgba(61, 255, 154, 0.12);
+      --accent-2: #5b8cff;
+      --warn: #ffb020;
+      --danger: #ff5c7a;
+      --radius: 14px;
+      --max: 1080px;
+      --font: "Instrument Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(61,255,154,.08), transparent 55%),
+        radial-gradient(900px 500px at 90% 0%, rgba(91,140,255,.08), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+    .wrap { width: min(var(--max), calc(100% - 2rem)); margin: 0 auto; }
+
+    /* nav */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(10,12,15,.72);
+      border-bottom: 1px solid transparent;
+      transition: border-color .2s, background .2s;
+    }
+    .nav.scrolled { border-bottom-color: var(--line); background: rgba(10,12,15,.88); }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 1rem;
+    }
+    .brand {
+      display: flex; align-items: center; gap: .7rem;
+      font-family: var(--mono); font-weight: 600; letter-spacing: .02em;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-dim), 0 0 18px rgba(61,255,154,.45);
+    }
+    .nav-links { display: flex; gap: .25rem; align-items: center; }
+    .nav-links a {
+      font-size: .9rem; color: var(--muted); padding: .45rem .7rem; border-radius: 8px;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--bg-soft); }
+    .nav-cta {
+      font-size: .85rem; font-weight: 600;
+      padding: .5rem .9rem; border-radius: 999px;
+      background: var(--accent); color: #04140c;
+    }
+    .nav-cta:hover { filter: brightness(1.05); }
+    .menu-btn { display: none; padding: .4rem; color: var(--muted); }
+
+    /* hero */
+    .hero { padding: 4.5rem 0 3.5rem; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: .55rem;
+      font-family: var(--mono); font-size: .78rem; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid rgba(61,255,154,.25);
+      padding: .35rem .7rem; border-radius: 999px; margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.05; letter-spacing: -.03em; font-weight: 700;
+      max-width: 14ch; margin-bottom: 1rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .lede {
+      max-width: 52ch; color: var(--muted); font-size: 1.08rem; margin-bottom: 1.75rem;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 2.5rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .75rem 1.1rem; border-radius: 10px; font-weight: 600; font-size: .95rem;
+      border: 1px solid transparent; transition: transform .15s, background .15s, border-color .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #04140c; }
+    .btn-ghost { border-color: var(--line); color: var(--text); background: var(--bg-elev); }
+    .btn-ghost:hover { border-color: #3a4a5e; }
+
+    .stat-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem;
+    }
+    .stat {
+      background: var(--bg-elev); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 1rem 1.1rem;
+    }
+    .stat b {
+      display: block; font-family: var(--mono); font-size: 1.35rem;
+      color: var(--text); margin-bottom: .2rem;
+    }
+    .stat span { color: var(--dim); font-size: .82rem; }
+
+    /* sections */
+    section { padding: 3.25rem 0; }
+    .section-head {
+      display: flex; align-items: end; justify-content: space-between;
+      gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.02em;
+    }
+    .section-head p { color: var(--muted); max-width: 42ch; font-size: .95rem; }
+    .kicker {
+      font-family: var(--mono); font-size: .75rem; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .12em; margin-bottom: .4rem;
+    }
+
+    /* about */
+    .about-grid {
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 1rem;
+    }
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 1.25rem 1.35rem;
+    }
+    .card p { color: var(--muted); }
+    .card p + p { margin-top: .85rem; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+    .chip {
+      font-family: var(--mono); font-size: .72rem;
+      color: var(--muted); border: 1px solid var(--line);
+      background: var(--bg-soft); padding: .3rem .55rem; border-radius: 999px;
+    }
+    .terminal {
+      font-family: var(--mono); font-size: .8rem; line-height: 1.7;
+      background: #0d1117; border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .terminal-bar {
+      display: flex; gap: .4rem; align-items: center;
+      padding: .7rem .9rem; border-bottom: 1px solid var(--line); color: var(--dim);
+    }
+    .terminal-bar i {
+      width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+    }
+    .terminal-body { padding: 1rem 1.1rem; color: #b7c2cf; }
+    .terminal-body .g { color: var(--accent); }
+    .terminal-body .b { color: var(--accent-2); }
+    .terminal-body .c { color: var(--dim); }
+
+    /* work */
+    .filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .filter {
+      font-size: .82rem; padding: .4rem .75rem; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--muted); background: transparent;
+    }
+    .filter.active, .filter:hover {
+      color: var(--text); border-color: rgba(61,255,154,.35); background: var(--accent-dim);
+    }
+    .work-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem;
+    }
+    .work {
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-elev), var(--bg-soft));
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1.25rem; transition: border-color .15s, transform .15s;
+    }
+    .work:hover { border-color: #3a4d63; transform: translateY(-2px); }
+    .work.hidden { display: none; }
+    .work-top {
+      display: flex; justify-content: space-between; gap: .75rem; align-items: start;
+      margin-bottom: .75rem;
+    }
+    .work h3 { font-size: 1.08rem; letter-spacing: -.01em; }
+    .tag {
+      font-family: var(--mono); font-size: .68rem; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--accent); background: var(--accent-dim);
+      border: 1px solid rgba(61,255,154,.2); padding: .25rem .45rem; border-radius: 6px;
+      white-space: nowrap;
+    }
+    .tag.blue { color: #9db8ff; background: rgba(91,140,255,.12); border-color: rgba(91,140,255,.25); }
+    .tag.amber { color: #ffd27a; background: rgba(255,176,32,.12); border-color: rgba(255,176,32,.25); }
+    .work p { color: var(--muted); font-size: .92rem; margin-bottom: .9rem; }
+    .meta {
+      display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto;
+    }
+    .meta span {
+      font-family: var(--mono); font-size: .7rem; color: var(--dim);
+      border: 1px solid var(--line); border-radius: 6px; padding: .2rem .4rem;
+    }
+
+    /* stack */
+    .stack-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem;
+    }
+    .stack h3 {
+      font-size: .95rem; margin-bottom: .7rem; display: flex; align-items: center; gap: .5rem;
+    }
+    .stack ul { list-style: none; display: grid; gap: .45rem; }
+    .stack li {
+      color: var(--muted); font-size: .9rem;
+      padding-left: .9rem; position: relative;
+    }
+    .stack li::before {
+      content: ""; position: absolute; left: 0; top: .55rem;
+      width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+    }
+
+    /* process */
+    .steps {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem;
+    }
+    .step {
+      background: var(--bg-elev); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 1.1rem;
+    }
+    .step .n {
+      font-family: var(--mono); font-size: .75rem; color: var(--accent); margin-bottom: .55rem;
+    }
+    .step h3 { font-size: 1rem; margin-bottom: .35rem; }
+    .step p { color: var(--muted); font-size: .88rem; }
+
+    /* contact */
+    .contact {
+      background:
+        linear-gradient(180deg, rgba(61,255,154,.06), transparent),
+        var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 4px);
+      padding: 2rem;
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 1.5rem; align-items: center;
+    }
+    .contact h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -.02em; margin-bottom: .6rem; }
+    .contact p { color: var(--muted); margin-bottom: 1.1rem; max-width: 48ch; }
+    .contact-links { display: grid; gap: .55rem; }
+    .contact-links a {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .85rem 1rem; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    }
+    .contact-links a:hover { border-color: rgba(61,255,154,.35); }
+    .contact-links small { color: var(--dim); font-family: var(--mono); font-size: .75rem; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.5rem 0 2.5rem; color: var(--dim); font-size: .85rem;
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      align-items: center;
+    }
+    footer .mono { font-family: var(--mono); }
+
+    @media (max-width: 860px) {
+      .stat-row { grid-template-columns: repeat(2, 1fr); }
+      .about-grid, .work-grid, .stack-grid, .contact, .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; position: absolute; top: 64px; left: 0; right: 0;
+        flex-direction: column; align-items: stretch;
+        background: rgba(10,12,15,.96); border-bottom: 1px solid var(--line);
+        padding: .75rem 1rem 1rem;
+      }
+      .menu-btn { display: inline-flex; }
+      .hero { padding-top: 3rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn:hover, .work:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        aikoo.dev
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#stack">Stack</a>
+        <a href="#process">Process</a>
+        <a href="#contact" class="nav-cta">Contact</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="eyebrow"><span>●</span> available for automation / reverse-eng work</div>
+      <h1>Aikoo.<br /><span>build systems</span><br />that run themselves.</h1>
+      <p class="lede">
+        Operator & automation engineer. Fokus multi-account systems, Web3 bots,
+        anti-bot bypass, reverse engineering API game/app, dan pipeline yang
+        hidup 24/7 tanpa dipegang terus.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#work">Lihat work</a>
+        <a class="btn btn-ghost" href="https://github.com/aikogansduniaakhirat" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b>24/7</b><span>farm & monitor loops</span></div>
+        <div class="stat"><b>Multi</b><span>account / wallet ops</span></div>
+        <div class="stat"><b>Web3</b><span>Solana · EVM · RH Chain</span></div>
+        <div class="stat"><b>RE</b><span>API · WS · Mini App</span></div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">// about</div>
+            <h2>Siapa di balik terminal</h2>
+          </div>
+          <p>Bukan landing SaaS generik — ini profil operator yang nulis bot, bypass, dan pipeline.</p>
+        </div>
+        <div class="about-grid">
+          <div class="card">
+            <p>
+              Gue <strong style="color:var(--text)">Aikoo</strong> — orang yang lebih nyaman
+              ngulik network tab, SIWE/SIWS, Turnstile, dan supervisor multi-bot
+              daripada bikin pitch deck.
+            </p>
+            <p>
+              Kerjaan sehari-hari: reverse API, nulis farm bot multi-wallet,
+              nge-handle captcha/proxy sticky, nge-set cron/monitor, dan
+              ngejaga biar gak ban / gak bocor secret.
+            </p>
+            <p>
+              Prefer eksekusi langsung, output padat, security wallet ketat.
+              Bahasa kerja: ID casual + EN teknis.
+            </p>
+            <div class="chip-list">
+              <span class="chip">multi-account automation</span>
+              <span class="chip">P2E bots</span>
+              <span class="chip">Cloudflare / Turnstile</span>
+              <span class="chip">Telegram Mini App</span>
+              <span class="chip">DeFi / LP tooling</span>
+              <span class="chip">LLM gateway / free-tier farm</span>
+            </div>
+          </div>
+          <div class="terminal" aria-label="terminal preview">
+            <div class="terminal-bar">
+              <i style="background:#ff5c7a"></i>
+              <i style="background:#ffb020"></i>
+              <i style="background:#3dff9a"></i>
+              <span style="margin-left:.4rem">session — operator</span>
+            </div>
+            <div class="terminal-body">
+              <div><span class="c"># identity</span></div>
+              <div><span class="g">→</span> name     <span class="b">Aikoo</span></div>
+              <div><span class="g">→</span> gh       <span class="b">aikogansduniaakhirat</span></div>
+              <div><span class="g">→</span> mode     <span class="b">build · farm · reverse</span></div>
+              <div><span class="c"># current focus</span></div>
+              <div><span class="g">→</span> bots     multi-wallet P2E</div>
+              <div><span class="g">→</span> infra    proxy · captcha · cron</div>
+              <div><span class="g">→</span> chain    Solana / EVM / RH</div>
+              <div><span class="c"># rule</span></div>
+              <div><span class="g">→</span> never log seed / private key</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">// selected work</div>
+            <h2>Sistem yang gue bangun</h2>
+          </div>
+          <div class="filters" id="filters">
+            <button class="filter active" data-filter="all">All</button>
+            <button class="filter" data-filter="web3">Web3</button>
+            <button class="filter" data-filter="bot">Bots</button>
+            <button class="filter" data-filter="infra">Infra</button>
+          </div>
+        </div>
+        <div class="work-grid" id="workGrid">
+          <article class="work" data-tags="web3 bot">
+            <div class="work-top">
+              <h3>AFK Heroes Farm</h3>
+              <span class="tag">Solana P2E</span>
+            </div>
+            <p>
+              Multi-wallet farm bot: SIWS auth, sticky proxy per account,
+              Turnstile solve, zone routing (void-abyss / singu), auto re-auth
+              saat bot-check, notify throttled.
+            </p>
+            <div class="meta">
+              <span>Python</span><span>Supabase</span><span>2captcha</span><span>multi-account</span>
+            </div>
+          </article>
+
+          <article class="work" data-tags="web3 bot">
+            <div class="work-top">
+              <h3>Senkai Bot Fleet</h3>
+              <span class="tag">EVM SIWE</span>
+            </div>
+            <p>
+              Supervisor multi-instance (10 bots): wallet link + session refresh,
+              gather/claim loop, rate-limit aware, capital init per bot,
+              continuous run di VPS.
+            </p>
+            <div class="meta">
+              <span>Python</span><span>SIWE</span><span>supervisor</span><span>fleet ops</span>
+            </div>
+          </article>
+
+          <article class="work" data-tags="web3">
+            <div class="work-top">
+              <h3>Robinhood LP Bot</h3>
+              <span class="tag amber">DeFi / RH Chain</span>
+            </div>
+            <p>
+              LP tooling V3/V4 di Robinhood Chain: radar, autoLP, feed monitor,
+              out-of-range close, Telegram control surface. Strategy config
+              terpisah dari secrets.
+            </p>
+            <div class="meta">
+              <span>TypeScript</span><span>Uniswap V4</span><span>Telegram</span><span>radar</span>
+            </div>
+          </article>
+
+          <article class="work" data-tags="infra bot">
+            <div class="work-top">
+              <h3>Captcha Solver Sidecar</h3>
+              <span class="tag blue">Anti-bot</span>
+            </div>
+            <p>
+              Local FastAPI solver di CloakBrowser: Turnstile, reCAPTCHA,
+              hCaptcha, Cloudflare <code style="font-family:var(--mono);font-size:.85em">cf_clearance</code>,
+              AWS WAF — native browser solve, headful via Xvfb.
+            </p>
+            <div class="meta">
+              <span>FastAPI</span><span>CloakBrowser</span><span>Xvfb</span><span>:8877</span>
+            </div>
+          </article>
+
+          <article class="work" data-tags="bot">
+            <div class="work-top">
+              <h3>Sunflower Land Console Bot</h3>
+              <span class="tag">Browser game</span>
+            </div>
+            <p>
+              React/XState gameService hook + floating popup UI: harvest/plant/
+              buy/sell loop. Iterasi detector fiber DOM untuk game non-canvas.
+            </p>
+            <div class="meta">
+              <span>JS console</span><span>React fiber</span><span>popup UI</span>
+            </div>
+          </article>
+
+          <article class="work" data-tags="infra">
+            <div class="work-top">
+              <h3>9Router + Free Key Farming</h3>
+              <span class="tag blue">LLM infra</span>
+            </div>
+            <p>
+              Gateway multi-provider OpenAI-compatible, bulk API key ingest,
+              mass free-tier registration patterns, proxy + OTP pipeline.
+            </p>
+            <div class="meta">
+              <span>9Router</span><span>proxy pools</span><span>IMAP OTP</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">// stack</div>
+            <h2>Tools yang sering kepake</h2>
+          </div>
+          <p>Bukan checklist resume — ini yang beneran dipakai di production farm.</p>
+        </div>
+        <div class="stack-grid">
+          <div class="card stack">
+            <h3>Languages</h3>
+            <ul>
+              <li>Python (bots, async runners, reverse clients)</li>
+              <li>TypeScript / Node (chain bots, Telegram control)</li>
+              <li>Bash + systemd / cron (ops 24/7)</li>
+              <li>JS console / Playwright / Camoufox</li>
+            </ul>
+          </div>
+          <div class="card stack">
+            <h3>Web3</h3>
+            <ul>
+              <li>Solana SIWS, EVM SIWE / eth_account</li>
+              <li>Uniswap-style LP (V3/V4), swap routers</li>
+              <li>Multi-wallet burners + encrypted keystore</li>
+              <li>Sticky residential proxy per account</li>
+            </ul>
+          </div>
+          <div class="card stack">
+            <h3>Ops & reverse</h3>
+            <ul>
+              <li>Cloudflare Turnstile / cf_clearance</li>
+              <li>Telegram Mini App initData auth</li>
+              <li>Colyseus / WebSocket game protocols</li>
+              <li>IMAP OTP, temp-mail catch-all, monitor crons</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">// process</div>
+            <h2>Cara gue ngerjain sistem</h2>
+          </div>
+          <p>Dari “game/app ini bisa diotomasi?” sampe fleet yang jalan sendiri.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="n">01</div>
+            <h3>Recon</h3>
+            <p>Network tab, WS frames, auth flow, rate limits, fingerprint wall.</p>
+          </div>
+          <div class="step">
+            <div class="n">02</div>
+            <h3>Spike</h3>
+            <p>Script kecil: login + 1 action. Buktikan endpoint sebelum bikin framework.</p>
+          </div>
+          <div class="step">
+            <div class="n">03</div>
+            <h3>Harden</h3>
+            <p>Proxy sticky, captcha path, session renew, ban signals, secret hygiene.</p>
+          </div>
+          <div class="step">
+            <div class="n">04</div>
+            <h3>Scale</h3>
+            <p>Multi-account runner, supervisor, notify padat, daily monitor jam 7.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="contact">
+          <div>
+            <div class="kicker">// contact</div>
+            <h2>Punya target yang mau diotomasi?</h2>
+            <p>
+              Kirim brief: URL/app, berapa account, ada proxy/captcha key atau belum,
+              output yang diinginkan. Gue balas dengan approach realistis + risk.
+            </p>
+            <div class="hero-actions" style="margin:0">
+              <a class="btn btn-primary" href="https://github.com/aikogansduniaakhirat" target="_blank" rel="noopener">GitHub</a>
+              <a class="btn btn-ghost" href="https://t.me/userinfobot" target="_blank" rel="noopener">Telegram via DM</a>
+            </div>
+            <p style="margin-top:1rem;font-size:.85rem;color:var(--dim)">
+              Ganti link Telegram di file ini ke username lo yang bener.
+            </p>
+          </div>
+          <div class="contact-links">
+            <a href="https://github.com/aikogansduniaakhirat" target="_blank" rel="noopener">
+              <span>GitHub</span>
+              <small>aikogansduniaakhirat</small>
+            </a>
+            <a href="https://github.com/aikogansduniaakhirat/amd-register" target="_blank" rel="noopener">
+              <span>Public repo</span>
+              <small>amd-register</small>
+            </a>
+            <a href="https://github.com/aikogansduniaakhirat/rocm-llm-playground" target="_blank" rel="noopener">
+              <span>Public repo</span>
+              <small>rocm-llm-playground</small>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© <span id="y"></span> Aikoo — built for operators, not pitch decks.</span>
+      <span class="mono">single-file · no tracker · no fluff</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("y").textContent = new Date().getFullYear();
+
+    const nav = document.getElementById("nav");
+    const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+    menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+    navLinks.querySelectorAll("a").forEach(a =>
+      a.addEventListener("click", () => navLinks.classList.remove("open"))
+    );
+
+    const filters = document.getElementById("filters");
+    const cards = [...document.querySelectorAll(".work")];
+    filters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter");
+      if (!btn) return;
+      filters.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const f = btn.dataset.filter;
+      cards.forEach(card => {
+        const tags = card.dataset.tags.split(/\s+/);
+        card.classList.toggle("hidden", f !== "all" && !tags.includes(f));
+      });
+    });
+  </script>
+</body>
+</html>
