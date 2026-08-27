@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · <%= (typeof profile !== 'undefined' && profile && profile.name) ? profile.name : 'Portfolio' %></title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<div class="admin-shell">
+
+  <!-- Sidebar -->
+  <aside class="admin-side">
+    <h2>&gt; <span>Portfolio</span></h2>
+    <nav>
+      <a href="#profile" onclick="showTab('profile')" id="tab-profile" class="active">Profile</a>
+      <a href="#projects" onclick="showTab('projects')" id="tab-projects">Projects</a>
+      <a href="#experience" onclick="showTab('experience')" id="tab-experience">Experience</a>
+      <a href="#messages" onclick="showTab('messages')" id="tab-messages">Messages
+        <% if (messages.filter(function(m){ return !m.read; }).length) { %>
+          <span style="background:var(--accent);color:#fff;padding:1px 6px;border-radius:10px;font-size:0.75rem;margin-left:4px"><%= messages.filter(function(m){ return !m.read; }).length %></span>
+        <% } %>
+      </a>
+      <a href="#settings" onclick="showTab('settings')" id="tab-settings">Settings</a>
+    </nav>
+    <div class="footer">
+      <a href="/" target="_blank">↗ View site</a><br />
+      <a href="/admin/logout" style="color:var(--text-faint)">Sign out</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+
+    <% if (typeof query !== 'undefined' && query && query.ok) { %>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--success);padding:0.6rem 0.9rem;border-radius:6px;margin-bottom:1.2rem;font-size:0.9rem">
+        ✓ Saved successfully.
+      </div>
+    <% } %>
+    <% if (typeof query !== 'undefined' && query && query.err) { %>
+      <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger);padding:0.6rem 0.9rem;border-radius:6px;margin-bottom:1.2rem;font-size:0.9rem">
+        ✗ Wrong current password.
+      </div>
+    <% } %>
+
+    <!-- ===================== PROFILE ===================== -->
+    <div id="panel-profile" class="tab-panel">
+      <h1>Profile</h1>
+      <div class="panel">
+        <h3>Public info</h3>
+        <form method="post" action="/admin/profile">
+          <div class="form-grid">
+            <div class="form-row"><label>Name</label><input name="name" value="<%= profile.name %>" required /></div>
+            <div class="form-row"><label>Title / Role</label><input name="title" value="<%= profile.title %>" /></div>
+          </div>
+          <div class="form-row"><label>Tagline</label><input name="tagline" value="<%= profile.tagline %>" /></div>
+          <div class="form-grid">
+            <div class="form-row"><label>Location</label><input name="location" value="<%= profile.location %>" /></div>
+            <div class="form-row"><label>Email</label><input name="email" value="<%= profile.email %>" type="email" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row"><label>GitHub URL</label><input name="github" value="<%= profile.github %>" /></div>
+            <div class="form-row"><label>Twitter / X URL</label><input name="twitter" value="<%= profile.twitter %>" /></div>
+          </div>
+          <div class="form-row">
+            <label>About (bio)</label>
+            <textarea name="about"><%= profile.about %></textarea>
+          </div>
+          <div class="form-row">
+            <label>Skills (comma-separated)</label>
+            <input name="skills" value="<%= profile.skills %>" placeholder="Node.js, Python, Solidity..." />
+            <span class="hint">Comma-separated list, stored as JSON array.</span>
+          </div>
+          <div class="form-row" style="max-width:200px">
+            <label>Accent color (hex)</label>
+            <input name="accent" value="<%= profile.accent || '#7c3aed' %>" placeholder="#7c3aed" />
+          </div>
+          <button type="submit">Save profile</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================== PROJECTS ===================== -->
+    <div id="panel-projects" class="tab-panel" style="display:none">
+      <h1>Projects</h1>
+
+      <!-- Add new -->
+      <div class="panel">
+        <h3>Add new project</h3>
+        <form method="post" action="/admin/projects">
+          <div class="form-row"><label>Title</label><input name="title" required /></div>
+          <div class="form-row"><label>Description</label><textarea name="description" required></textarea></div>
+          <div class="form-grid">
+            <div class="form-row"><label>Tags (comma-separated)</label><input name="tags" placeholder="Python, Web3..." /></div>
+            <div class="form-row"><label>Link</label><input name="link" placeholder="https://..." /></div>
+          </div>
+          <div class="form-row" style="max-width:120px">
+            <label>Sort order</label>
+            <input name="sort_order" type="number" value="0" />
+          </div>
+          <button type="submit">Add project</button>
+        </form>
+      </div>
+
+      <!-- List -->
+      <div class="panel">
+        <h3>Existing projects</h3>
+        <table class="data">
+          <thead>
+            <tr><th>#</th><th>Title</th><th>Tags</th><th>Link</th><th>Order</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <% projects.forEach(function(p) { %>
+              <tr>
+                <form method="post" action="/admin/projects">
+                  <input type="hidden" name="id" value="<%= p.id %>" />
+                  <td><%= p.id %></td>
+                  <td><input name="title" value="<%= p.title %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:160px" /></td>
+                  <td><input name="tags" value="<%= p.tags %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:140px" /></td>
+                  <td><input name="link" value="<%= p.link %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:120px" /></td>
+                  <td><input name="sort_order" type="number" value="<%= p.sort_order %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:60px" /></td>
+                  <td class="actions">
+                    <button type="submit" class="btn btn-sm">Save</button>
+                  </form>
+                  <form method="post" action="/admin/projects/delete" style="display:inline">
+                    <input type="hidden" name="id" value="<%= p.id %>" />
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete &quot;<%= p.title.replace(/"/g,'&quot;') %>&quot;?')">Del</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== EXPERIENCE ===================== -->
+    <div id="panel-experience" class="tab-panel" style="display:none">
+      <h1>Experience</h1>
+
+      <div class="panel">
+        <h3>Add new</h3>
+        <form method="post" action="/admin/experience">
+          <div class="form-grid">
+            <div class="form-row"><label>Role / Title</label><input name="role" required /></div>
+            <div class="form-row"><label>Company</label><input name="company" required /></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row"><label>Period</label><input name="period" placeholder="2024 — Present" /></div>
+            <div class="form-row"><label>Sort order</label><input name="sort_order" type="number" value="0" /></div>
+          </div>
+          <div class="form-row"><label>Description</label><textarea name="description" required></textarea></div>
+          <button type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Existing</h3>
+        <table class="data">
+          <thead>
+            <tr><th>#</th><th>Role</th><th>Company</th><th>Period</th><th>Order</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <% experience.forEach(function(e) { %>
+              <tr>
+                <form method="post" action="/admin/experience">
+                  <input type="hidden" name="id" value="<%= e.id %>" />
+                  <td><%= e.id %></td>
+                  <td><input name="role" value="<%= e.role %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:180px" /></td>
+                  <td><input name="company" value="<%= e.company %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:140px" /></td>
+                  <td><input name="period" value="<%= e.period %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:130px" /></td>
+                  <td><input name="sort_order" type="number" value="<%= e.sort_order %>" style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.3rem 0.5rem;color:var(--text);font:inherit;width:60px" /></td>
+                  <td class="actions">
+                    <button type="submit" class="btn btn-sm">Save</button>
+                  </form>
+                  <form method="post" action="/admin/experience/delete" style="display:inline">
+                    <input type="hidden" name="id" value="<%= e.id %>" />
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Del</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== MESSAGES ===================== -->
+    <div id="panel-messages" class="tab-panel" style="display:none">
+      <h1>Messages
+        <% var unread = messages.filter(function(m){ return !m.read; }).length; %>
+        <% if (unread) { %><span style="font-size:1rem;font-weight:400;color:var(--text-dim)">(<%= unread %> unread)</span><% } %>
+      </h1>
+
+      <% if (messages.length === 0) { %>
+        <div class="panel"><p style="color:var(--text-dim)">No messages yet.</p></div>
+      <% } else { %>
+        <% messages.forEach(function(m) { %>
+          <div class="panel" style="<%= !m.read ? 'border-color:rgba(124,58,237,0.4);' : '' %>">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+              <div>
+                <strong><%= m.name %></strong>
+                <span style="color:var(--text-dim);margin-left:0.5rem;font-size:0.85rem"><%= m.email %></span>
+                <span style="color:var(--text-faint);font-size:0.8rem;margin-left:0.5rem">
+                  <%= new Date(m.created_at).toLocaleString() %>
+                </span>
+                <% if (!m.read) { %><span style="background:var(--accent);color:#fff;padding:1px 6px;border-radius:10px;font-size:0.72rem;margin-left:6px">NEW</span><% } %>
+              </div>
+              <div style="display:flex;gap:0.4rem;flex-shrink:0">
+                <% if (!m.read) { %>
+                  <form method="post" action="/admin/messages/<%= m.id %>/read">
+                    <button type="submit" class="btn btn-sm btn-ghost">Mark read</button>
+                  </form>
+                <% } %>
+                <form method="post" action="/admin/messages/<%= m.id %>/delete">
+                  <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this message?')">Delete</button>
+                </form>
+              </div>
+            </div>
+            <p style="margin-top:0.75rem;color:var(--text-dim);white-space:pre-wrap;font-size:0.92rem"><%= m.body %></p>
+          </div>
+        <% }); %>
+      <% } %>
+    </div>
+
+    <!-- ===================== SETTINGS ===================== -->
+    <div id="panel-settings" class="tab-panel" style="display:none">
+      <h1>Settings</h1>
+
+      <div class="panel">
+        <h3>Change password</h3>
+        <form method="post" action="/admin/password">
+          <div class="form-row" style="max-width:300px">
+            <label>Current password</label>
+            <input type="password" name="current" required />
+          </div>
+          <div class="form-row" style="max-width:300px">
+            <label>New password</label>
+            <input type="password" name="next" required minlength="8" />
+          </div>
+          <button type="submit">Update password</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>Quick info</h3>
+        <p style="color:var(--text-dim);font-size:0.9rem;line-height:1.8">
+          Site: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:0.85rem">http://localhost:<%= typeof PORT !== 'undefined' ? PORT : 4000 %>/</code><br/>
+          Admin: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:0.85rem">/admin</code><br/>
+          Data: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:0.85rem">data/portfolio.db</code> (SQLite)<br/>
+          Skills stored as JSON array, comma-separated input.
+        </p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(function(el){ el.style.display = 'none'; });
+    document.querySelectorAll('.admin-side nav a').forEach(function(a){ a.classList.remove('active'); });
+    var panel = document.getElementById('panel-' + name);
+    if (panel) panel.style.display = 'block';
+    var tab = document.getElementById('tab-' + name);
+    if (tab) tab.classList.add('active');
+    // Update URL hash without jumping
+    history.replaceState(null, '', '#' + name);
+  }
+
+  // Auto-open tab from URL hash
+  var hash = window.location.hash.replace('#', '');
+  if (hash) showTab(hash);
+
+  // Keep scroll position
+  window.addEventListener('hashchange', function() {
+    var h = window.location.hash.replace('#', '');
+    if (h) showTab(h);
+  });
+</script>
+</body>
+</html>

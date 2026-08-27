@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= profile.name %> — <%= profile.title %></title>
+  <meta name="description" content="<%= profile.tagline %>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <nav class="topnav">
+    <div class="container inner">
+      <a class="logo" href="#top"><span>&gt;</span> <%= profile.name %></a>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a class="admin-link" href="/admin">Admin</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="container inner">
+      <div class="status">Available for work</div>
+      <h1>
+        Hi, I'm <span class="gradient"><%= profile.name %></span>.<br />
+        I build bots that grind<br />while I sleep.
+      </h1>
+      <p class="tagline"><%= profile.tagline %></p>
+      <div class="meta">
+        <% if (profile.location) { %><span>📍 <%= profile.location %></span><% } %>
+        <% if (profile.email) { %><span>✉️ <%= profile.email %></span><% } %>
+      </div>
+      <div class="cta">
+        <a class="btn" href="#projects">View Projects</a>
+        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="about" id="about">
+    <div class="container">
+      <h2>About</h2>
+      <p><%= profile.about %></p>
+      <div class="skills">
+        <% var _skills = (function(){
+              try { var a = JSON.parse(profile.skills || '[]'); return Array.isArray(a) ? a : []; }
+              catch(e) { return String(profile.skills||'').split(',').map(function(x){return x.trim();}).filter(Boolean); }
+            })();
+            _skills.forEach(function (s) { %>
+          <span class="chip"><%= s %></span>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="container">
+      <h2>Projects</h2>
+      <div class="grid">
+        <% projects.forEach(function (p) { %>
+          <div class="card">
+            <h3><%= p.title %></h3>
+            <p><%= p.description %></p>
+            <div class="tags">
+              <% p.tags.split(',').forEach(function (t) { if (t.trim()) { %>
+                <span class="tag"><%= t.trim() %></span>
+              <% } }); %>
+            </div>
+            <% if (p.link) { %><a class="link" href="<%= p.link %>" target="_blank" rel="noopener">View →</a><% } %>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" style="background: var(--bg-elev); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <h2>Experience</h2>
+      <div class="timeline">
+        <% experience.forEach(function (e) { %>
+          <div class="item">
+            <div class="when"><%= e.period %></div>
+            <div>
+              <div class="role"><%= e.role %></div>
+              <div class="company"><%= e.company %></div>
+              <div class="desc"><%= e.description %></div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="container">
+      <h2>Get in touch</h2>
+      <% if (typeof query !== 'undefined' && query && query.ok) { %>
+        <div class="flash">✓ Message sent. I'll get back to you.</div>
+      <% } %>
+      <form method="post" action="/contact">
+        <div class="form-row">
+          <label>Name</label>
+          <input type="text" name="name" required />
+        </div>
+        <div class="form-row">
+          <label>Email</label>
+          <input type="email" name="email" required />
+        </div>
+        <div class="form-row">
+          <label>Message</label>
+          <textarea name="body" required></textarea>
+        </div>
+        <button type="submit">Send message</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© <%= new Date().getFullYear() %> <%= profile.name %> · Built with Node + SQLite</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

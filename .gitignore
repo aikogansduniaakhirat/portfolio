@@ -1,2 +1,8 @@
 node_modules/
 .DS_Store
+data/portfolio.db
+data/portfolio.db-journal
+data/portfolio.db-wal
+data/portfolio.db-shm
+.env
+*.log
